@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16
+    container_name: hey-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hey
+      POSTGRES_PASSWORD: hey_password
+      POSTGRES_DB: hey_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - hey_pgdata:/var/lib/postgresql/data
+
+volumes:
+  hey_pgdata:
