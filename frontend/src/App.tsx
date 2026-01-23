@@ -1,7 +1,9 @@
 import { Route, Routes, Navigate } from "react-router-dom";
 import Shell from "./components/Shell";
-import Landing from "./pages/Landing";
+import RequireAuth from "./components/RequireAuth";
+
 import Login from "./pages/Login";
+import Landing from "./pages/Landing";
 import Preferences from "./pages/Preferences";
 import Venue from "./pages/Venue";
 import PeopleHere from "./pages/PeopleHere";
@@ -11,12 +13,55 @@ export default function App() {
   return (
     <Shell>
       <Routes>
-        <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/preferences" element={<Preferences />} />
-        <Route path="/venue" element={<Venue />} />
-        <Route path="/venue/:venueId/people" element={<PeopleHere />} />
-        <Route path="/match/:userId" element={<MatchExplain />} />
+
+        <Route
+          path="/welcome"
+          element={
+            <RequireAuth>
+              <Landing />
+            </RequireAuth>
+          }
+        />
+
+        <Route
+          path="/"
+          element={<Navigate to="/welcome" replace />}
+        />
+
+        <Route
+          path="/preferences"
+          element={
+            <RequireAuth>
+              <Preferences />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/venue"
+          element={
+            <RequireAuth>
+              <Venue />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/venue/:venueId/people"
+          element={
+            <RequireAuth>
+              <PeopleHere />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/match/:userId"
+          element={
+            <RequireAuth>
+              <MatchExplain />
+            </RequireAuth>
+          }
+        />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Shell>
