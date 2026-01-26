@@ -24,15 +24,19 @@ export default function Landing() {
             </div>
 
             <div className="flex items-center gap-8 text-sm font-medium text-white/85">
-              <Link to="/" className="hover:text-white">
+
+                {/*
+                <Link to="/" className="hover:text-white">
                 Home
-              </Link>
-              <Link to="/preferences" className="hover:text-white">
+                </Link>
+                <Link to="/preferences" className="hover:text-white">
                 Preferences
-              </Link>
-              <Link to="/venue" className="hover:text-white">
+                </Link>
+                <Link to="/venue" className="hover:text-white">
                 Venues
-              </Link>
+                </Link>
+                */}
+
 
               <button
                 className="rounded-full border border-white/35 bg-white/10 px-5 py-2 text-sm hover:bg-white/15"
@@ -59,14 +63,14 @@ export default function Landing() {
             <div className="mt-8 flex justify-center gap-6">
               <Link
                 to="/preferences"
-                className="rounded-2xl bg-emerald-500 px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 hover:bg-emerald-600"
+                className="rounded-2xl bg-emerald-500/60 px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 hover:bg-emerald-600"
               >
                 Set my preferences
               </Link>
 
               <Link
                 to="/venue"
-                className="rounded-2xl bg-blue-600 px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700"
+                className="rounded-2xl bg-blue-600/60 px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 hover:bg-blue-700"
               >
                 Find a venue nearby
               </Link>

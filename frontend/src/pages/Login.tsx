@@ -29,7 +29,7 @@ export default function Login() {
               ×
             </button>
 
-            <h1 className="text-center text-3xl font-extrabold text-sky-800/60">
+            <h1 className="hey-logo text-center text-3xl font-extrabold text-sky-800/60">
               Welcome to Hey <span className="align-middle">👋</span>
             </h1>
             <p className="mt-2 text-center text-sm text-slate-500">
