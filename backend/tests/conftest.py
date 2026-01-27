@@ -82,6 +82,7 @@ def seed_minimal_data(db_session):
         exists = db_session.query(Value).filter(Value.slug == slug).first()
         if not exists:
             db_session.add(Value(id=uuid.uuid4(), slug=slug, label=label, description=None, is_active=True))
+    db_session.flush()
 
     # ---- preference questions + options (single choice) ----
     def upsert_question_with_options(key: str, label: str, options: list[tuple[str, str]], sort_order: int):
