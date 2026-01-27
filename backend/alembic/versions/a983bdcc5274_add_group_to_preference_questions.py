@@ -18,17 +18,32 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade():
-    op.add_column(
-        "preference_questions",
-        sa.Column("group", sa.String(length=64), nullable=False, server_default="other")
-    )
-    op.create_index(
-        "ix_preference_questions_group",
-        "preference_questions",
-        ["group"]
-    )
+    op.execute("""
+    DO $$
+    BEGIN
+        IF EXISTS (
+            SELECT 1 FROM information_schema.tables
+            WHERE table_schema = 'public' AND table_name = 'preference_questions'
+        ) AND NOT EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = 'preference_questions' AND column_name = 'group'
+        ) THEN
+            ALTER TABLE preference_questions
+            ADD COLUMN "group" VARCHAR(64) NOT NULL DEFAULT 'other';
+        END IF;
+    END $$;
+    """)
 
 
 def downgrade():
-    op.drop_index("ix_preference_questions_group", table_name="preference_questions")
-    op.drop_column("preference_questions", "group")
+    op.execute("""
+    DO $$
+    BEGIN
+        IF EXISTS (
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema='public' AND table_name='preference_questions' AND column_name='group'
+        ) THEN
+            ALTER TABLE preference_questions DROP COLUMN "group";
+        END IF;
+    END $$;
+    """)
