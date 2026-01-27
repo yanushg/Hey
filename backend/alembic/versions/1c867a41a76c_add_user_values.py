@@ -19,17 +19,39 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.create_table(
-        "user_core_values",
-        sa.Column("id", sa.dialects.postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("user_id", sa.Integer(), sa.ForeignKey("users.id", ondelete="CASCADE"), nullable=False),
-        sa.Column("value_id", sa.dialects.postgresql.UUID(as_uuid=True), sa.ForeignKey("values.id", ondelete="CASCADE"),
-                  nullable=False),
-        sa.UniqueConstraint("user_id", "value_id", name="uq_user_value"),
-    )
-    op.create_index("ix_user_core_values_user_id", "user_core_values", ["user_id"])
-    op.create_index("ix_user_core_values_value_id", "user_core_values", ["value_id"])
+    op.execute("""
+    CREATE TABLE IF NOT EXISTS values (
+      id uuid PRIMARY KEY,
+      slug varchar(64) NOT NULL UNIQUE,
+      label varchar(128) NOT NULL,
+      description text,
+      is_active boolean NOT NULL DEFAULT true
+    );
+    """)
 
+    # 2) Ensure 'users' exists (should already exist, but safe)
+    op.execute("""
+    CREATE TABLE IF NOT EXISTS users (
+      id integer PRIMARY KEY,
+      email varchar NOT NULL,
+      password_hash varchar NOT NULL,
+      phone_number varchar
+    );
+    """)
+
+    # 3) Create the table you actually want to use in code.
+    # If your code uses user_values, create user_values (not user_core_values).
+    op.execute("""
+    CREATE TABLE IF NOT EXISTS user_values (
+      user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      value_id uuid NOT NULL REFERENCES values(id) ON DELETE CASCADE,
+      rank integer NOT NULL,
+      weight integer,
+      PRIMARY KEY (user_id, value_id),
+      CONSTRAINT uq_user_value_rank UNIQUE (user_id, rank)
+    );
+    """)
 
 def downgrade() -> None:
-    pass
+    op.execute("DROP TABLE IF EXISTS user_values;")
+
