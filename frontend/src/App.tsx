@@ -8,13 +8,17 @@ import Preferences from "./pages/Preferences";
 import Venue from "./pages/Venue";
 import PeopleHere from "./pages/PeopleHere";
 import MatchExplain from "./pages/MatchExplain";
+import Signup from "./pages/Signup"
 
 export default function App() {
   return (
     <Shell>
       <Routes>
         <Route path="/login" element={<Login />} />
-
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/pass" element={<ForgotPassword />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route
           path="/welcome"
           element={
