@@ -4,6 +4,8 @@ from app.api.routes_catalog import router as catalog_router
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.route_user_preferences import router as user_preferences_router
 
+from app.api.routes_auth import router as auth_router
+
 
 
 
@@ -23,6 +25,7 @@ def health():
 app.include_router(auth_router)
 app.include_router(catalog_router)
 app.include_router(user_preferences_router)
+app.include_router(auth_router)
 
 origins = [
     "http://localhost:5173",

@@ -10,6 +10,8 @@ from app.models.preferences import (
 )
 # If you created the UserCoreValue model:
 from app.models.user_values import UserCoreValue
+from app.api.auth import get_current_user
+from app.models.user import User
 
 from app.schemas.user_preferences import UserPreferencesSaveIn, UserPreferencesSaveOut
 
@@ -17,7 +19,8 @@ router = APIRouter(prefix="/user", tags=["user-preferences"])
 
 
 @router.post("/preferences", response_model=UserPreferencesSaveOut)
-def save_user_preferences(payload: UserPreferencesSaveIn, db: Session = Depends(get_db)):
+def save_user_preferences(payload: UserPreferencesSaveIn, db: Session = Depends(get_db),current_user: User = Depends(get_current_user)):
+    user_id= current_user.id
     # 1) Validate simple business rules
     if payload.min_age > payload.max_age:
         raise HTTPException(status_code=400, detail="min_age cannot be greater than max_age")
@@ -36,7 +39,7 @@ def save_user_preferences(payload: UserPreferencesSaveIn, db: Session = Depends(
 
         # Replace existing values (V1 simplicity)
         # Replace existing values (top 5) for this user
-        db.query(UserCoreValue).filter(UserCoreValue.user_id == payload.user_id).delete()
+        db.query(UserCoreValue).filter(UserCoreValue.user_id == user_id).delete()
 
         # Preserve FE order + write rank 1..5
         slug_to_value = {v.slug: v for v in values}
@@ -45,7 +48,7 @@ def save_user_preferences(payload: UserPreferencesSaveIn, db: Session = Depends(
             v = slug_to_value[slug]  # exists because we validated all slugs
             db.add(
                 UserCoreValue(
-                    user_id=payload.user_id,
+                    user_id=user_id,
                     value_id=v.id,
                     rank=idx,
                 )
@@ -53,7 +56,7 @@ def save_user_preferences(payload: UserPreferencesSaveIn, db: Session = Depends(
 
     else:
         # clear values
-        db.query(UserCoreValue).filter(UserCoreValue.user_id == payload.user_id).delete()
+        db.query(UserCoreValue).filter(UserCoreValue.user_id == user_id).delete()
 
     # 3) Save answers (V1: single-choice from wizard)
     for a in payload.answers:
@@ -75,13 +78,13 @@ def save_user_preferences(payload: UserPreferencesSaveIn, db: Session = Depends(
 
             existing = (
                 db.query(UserPreferenceAnswer)
-                .filter(UserPreferenceAnswer.user_id == payload.user_id, UserPreferenceAnswer.question_id == q.id)
+                .filter(UserPreferenceAnswer.user_id == user_id, UserPreferenceAnswer.question_id == q.id)
                 .one_or_none()
             )
 
             if not existing:
                 existing = UserPreferenceAnswer(
-                    user_id=payload.user_id,
+                    user_id=user_id,
                     question_id=q.id,
                     option_id=opt.id,
                 )
